@@ -4,12 +4,16 @@
       "user": {
         "title": "MyVodafone România",
         "description": "Loghează-te pe vodafone.ro, deschide consola browserului (F12) și rulează:\n\ncopy(JSON.parse(JSON.parse(localStorage['persist:root']).auth).baseSSO)\n\nApoi lipește aici textul copiat. După aceea închide tab-ul, fără să te deloghezi.",
-        "data": { "tokens": "Token-uri (JSON)" }
+        "data": {
+          "tokens": "Token-uri (JSON)"
+        }
       },
       "reauth_confirm": {
         "title": "MyVodafone România: reautentificare",
         "description": "Sesiunea a expirat. Loghează-te din nou pe vodafone.ro, rulează aceeași comandă în consolă și lipește rezultatul aici.",
-        "data": { "tokens": "Token-uri (JSON)" }
+        "data": {
+          "tokens": "Token-uri (JSON)"
+        }
       }
     },
     "error": {
@@ -22,6 +26,67 @@
       "already_configured": "Contul este deja configurat.",
       "reauth_successful": "Reautentificare reușită.",
       "wrong_account": "Token-urile sunt pentru alt cont."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "plan": {
+        "name": "Abonament"
+      },
+      "monthly_cost": {
+        "name": "Cost lunar abonament"
+      },
+      "service_status": {
+        "name": "Stare serviciu",
+        "state": {
+          "active": "Activ",
+          "suspended": "Suspendat",
+          "closed": "Închis",
+          "other": "Altul"
+        }
+      },
+      "out_of_bucket": {
+        "name": "Cost extra (în afara abonamentului)"
+      },
+      "benefits_reset": {
+        "name": "Resetare beneficii"
+      },
+      "bucket": {
+        "name": "{name}",
+        "state": {
+          "unlimited": "Nelimitat"
+        }
+      },
+      "bill_amount": {
+        "name": "Ultima factură"
+      },
+      "bill_due_date": {
+        "name": "Scadență factură"
+      },
+      "next_bill_date": {
+        "name": "Următoarea factură"
+      },
+      "left_to_pay": {
+        "name": "Rest de plată"
+      },
+      "account_balance": {
+        "name": "Sold cont"
+      },
+      "payment_status": {
+        "name": "Status plată factură",
+        "state": {
+          "paid": "Plătită",
+          "partially_paid": "Plătită parțial",
+          "unpaid": "Neplătită",
+          "overdue": "Restantă",
+          "other": "Altul"
+        }
+      }
+    },
+    "binary_sensor": {
+      "bill_unpaid": {
+        "name": "Factură de plată"
+      }
     }
   }
 }

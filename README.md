@@ -1,65 +1,65 @@
-# MyVodafone România pentru Home Assistant
+# MyVodafone Romania for Home Assistant
 
-Integrare neoficială care aduce în Home Assistant datele din contul tău MyVodafone (vodafone.ro): abonamentul, beneficiile rămase și facturile. Folosește aceleași API-uri ca portalul web `vodafone.ro/ecare`.
+🇬🇧 English · 🇷🇴 [Română](README.ro.md)
 
-> Nu este afiliată cu Vodafone. API-ul nu e public și se poate schimba oricând.
+Unofficial integration that brings your MyVodafone (vodafone.ro) account into Home Assistant: your plan, remaining benefits and bills. It uses the same APIs as the `vodafone.ro/ecare` web portal.
 
-## Ce entități primești
+> Not affiliated with Vodafone. The API is not public and may change at any time.
 
-**Pentru fiecare număr / serviciu** (un dispozitiv „Vodafone 07xxxxxxxx”):
+## Entities
 
-| Entitate | Ce arată |
+**For each phone number / service** (a device named "Vodafone 07xxxxxxxx"):
+
+| Entity | What it shows |
 |---|---|
-| Abonament | Numele planului; în atribute: preț listă, preț cu reducere, reduceri, beneficii, extraopțiuni |
-| Cost lunar abonament | Prețul lunar cu reducere (EUR) |
-| Stare serviciu | Activ / Suspendat / Închis |
-| Câte un senzor pentru fiecare beneficiu | Date, minute, SMS, roaming SEE etc.: valoarea rămasă (sau „Nelimitat”); în atribute: folosit, total, procent, valabil până la |
-| Resetare beneficii | Data la care se resetează beneficiile |
-| Cost extra | Consumul în afara abonamentului (EUR) |
+| Plan | Plan name; attributes: list price, discounted price, discounts, benefits, extra options |
+| Monthly plan cost | Monthly price after discounts (EUR) |
+| Service status | Active / Suspended / Closed |
+| One sensor per benefit | Data, minutes, SMS, EEA roaming data etc.: remaining amount (or "Unlimited"); attributes: used, total, percent used, valid until. Names come straight from Vodafone, in Romanian. |
+| Benefits reset | When the benefits reset |
+| Extra charges (outside plan) | Usage billed outside the plan (EUR) |
 
-**Pentru fiecare cont de facturare** (un dispozitiv „Vodafone cont facturare …”):
+**For each billing account** (a device named "Vodafone billing account …"):
 
-| Entitate | Ce arată |
+| Entity | What it shows |
 |---|---|
-| Ultima factură | Suma de plată (RON); în atribute: perioada, detalii pe categorii, istoric 12 luni |
-| Scadență factură | Data scadenței |
-| Rest de plată | Cât mai e de plătit (RON) |
-| Status plată factură | Plătită / Plătită parțial / Neplătită / Restantă |
-| Următoarea factură | Data emiterii următoarei facturi |
-| Sold cont | Soldul contului |
-| Factură de plată (binary) | Pornit când există rest de plată |
+| Latest bill | Amount due (RON); attributes: billing period, breakdown, 12-month history |
+| Bill due date | Payment due date |
+| Left to pay | Amount still to pay (RON) |
+| Bill payment status | Paid / Partially paid / Unpaid / Overdue |
+| Next bill date | When the next bill is issued |
+| Account balance | Account balance |
+| Bill to pay (binary) | On when something is left to pay |
 
-Dacă ai mai multe numere sau servicii fixe în același cont, integrarea încearcă să le aducă pe toate.
+If the account has several numbers or fixed services, the integration tries to pick them all up. Data refreshes every 30 minutes. The integration UI (setup, entity names, states) is translated into English and Romanian and follows your Home Assistant language.
 
-Datele se actualizează la 30 de minute.
-
-## Instalare
+## Installation
 
 ### HACS
-1. HACS → meniul cu trei puncte → *Custom repositories* → adaugă URL-ul acestui repo, tip *Integration*.
-2. Instalează „MyVodafone România” și repornește Home Assistant.
+1. HACS → three-dot menu → *Custom repositories* → add this repository's URL, type *Integration*.
+2. Install "MyVodafone România" and restart Home Assistant.
 
 ### Manual
-Copiază folderul `custom_components/myvodafone_ro` în `config/custom_components/` și repornește Home Assistant.
+Copy `custom_components/myvodafone_ro` to `config/custom_components/` and restart Home Assistant.
 
-## Configurare
+## Setup
 
-Logarea Vodafone folosește reCAPTCHA, așa că integrarea nu se poate loga singură cu email și parolă. În schimb pornește de la sesiunea ta din browser și apoi o reînnoiește singură.
+Vodafone's login uses reCAPTCHA, so the integration cannot log in by itself with email and password. Instead it starts from your browser session and then keeps it alive on its own.
 
-1. Loghează-te pe [vodafone.ro](https://www.vodafone.ro) (butonul „Intră în contul tău”).
-2. Deschide consola browserului (F12 → Console) și rulează:
+1. Log in at [vodafone.ro](https://www.vodafone.ro) ("Intră în contul tău").
+2. Open the browser console (F12 → Console) and run:
    ```js
    copy(JSON.parse(JSON.parse(localStorage['persist:root']).auth).baseSSO)
    ```
-   Textul (un JSON cu `accessToken` și `refreshToken`) e acum în clipboard.
-3. În Home Assistant: *Setări → Dispozitive și servicii → Adaugă integrare → MyVodafone România* și lipește textul.
-4. **Închide tab-ul vodafone.ro fără să te deloghezi.** Token-urile se rotesc la fiecare reînnoire, iar browserul și Home Assistant nu pot folosi aceeași sesiune în paralel.
+   The text (JSON with `accessToken` and `refreshToken`) is now in your clipboard.
+3. In Home Assistant: *Settings → Devices & services → Add integration → MyVodafone România*, and paste the text.
+4. **Close the vodafone.ro tab without logging out.** Tokens rotate on every refresh, so the browser and Home Assistant cannot share the same session.
 
-Dacă sesiunea expiră (de exemplu, după ce Home Assistant a fost oprit mult timp), apare o notificare de reautentificare: repetă pașii 1–4.
+If the session expires (for example after Home Assistant was off for a long time), a re-authentication notice appears: repeat steps 1–4.
 
-## Depanare
+## Troubleshooting
 
-Activează logurile detaliate în `configuration.yaml`:
+Enable debug logs in `configuration.yaml`:
 
 ```yaml
 logger:

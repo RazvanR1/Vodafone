@@ -34,7 +34,7 @@ class ServiceEntity(CoordinatorEntity[VodafoneCoordinator]):
             identifiers={(DOMAIN, f"service_{service_id}")},
             name=f"Vodafone {service_id}",
             manufacturer=MANUFACTURER,
-            model=inv.get("service_type") or svc.get("resource_type") or "Serviciu",
+            model=inv.get("service_type") or svc.get("resource_type") or "Service",
             entry_type=DeviceEntryType.SERVICE,
             configuration_url="https://www.vodafone.ro/ecare/dashboard",
         )
@@ -60,9 +60,9 @@ class BanEntity(CoordinatorEntity[VodafoneCoordinator]):
         self._attr_unique_id = f"{base}_ban_{ban}_{key}"
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, f"ban_{ban}")},
-            name=f"Vodafone cont facturare {ban}",
+            name=f"Vodafone billing account {ban}",
             manufacturer=MANUFACTURER,
-            model="Cont de facturare",
+            model="Billing account",
             entry_type=DeviceEntryType.SERVICE,
             configuration_url="https://www.vodafone.ro/ecare/facturi-cont-inchis",
         )

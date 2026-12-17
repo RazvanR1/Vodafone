@@ -23,7 +23,7 @@ async def async_setup_entry(
 class UnpaidBillSensor(BanEntity, BinarySensorEntity):
     """On when there is something left to pay on the account."""
 
-    _attr_name = "Factură de plată"
+    _attr_translation_key = "bill_unpaid"
     _attr_device_class = BinarySensorDeviceClass.PROBLEM
     _attr_icon = "mdi:cash-alert"
 

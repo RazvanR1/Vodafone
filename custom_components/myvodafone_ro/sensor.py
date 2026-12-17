@@ -16,14 +16,15 @@ from . import VodafoneConfigEntry
 from .coordinator import VodafoneCoordinator
 from .entity import BanEntity, ServiceEntity, currency
 
-UNLIMITED = "Nelimitat"
+UNLIMITED = "unlimited"
 
 PAYMENT_STATUS = {
-    "PAID": "Plătită",
-    "PARTIALLY_PAID": "Plătită parțial",
-    "UNPAID": "Neplătită",
-    "OVERDUE": "Restantă",
+    "PAID": "paid",
+    "PARTIALLY_PAID": "partially_paid",
+    "UNPAID": "unpaid",
+    "OVERDUE": "overdue",
 }
+SERVICE_STATUS = {"A": "active", "S": "suspended", "C": "closed"}
 
 
 def _ts(value: str | None) -> datetime | None:
@@ -79,7 +80,7 @@ async def async_setup_entry(
 
 class PlanSensor(ServiceEntity, SensorEntity):
     _attr_icon = "mdi:sim"
-    _attr_name = "Abonament"
+    _attr_translation_key = "plan"
 
     def __init__(self, coordinator: VodafoneCoordinator, service_id: str) -> None:
         super().__init__(coordinator, service_id, "plan")
@@ -103,17 +104,17 @@ class PlanSensor(ServiceEntity, SensorEntity):
         main = self._main() or {}
         inv = svc.get("inventory") or {}
         return {
-            "numar": svc.get("id"),
-            "tip_serviciu": inv.get("service_type") or svc.get("resource_type"),
-            "tip_contract": inv.get("type"),
-            "activ_din": inv.get("start_date"),
-            "pret_lista": main.get("price"),
-            "pret_cu_reducere": main.get("sale_price"),
-            "moneda": main.get("currency"),
-            "reduceri": main.get("discounts"),
-            "beneficii": main.get("benefits"),
-            "extraoptiuni": [
-                {"nume": p.get("name"), "categorie": p.get("category"), "pret": p.get("sale_price")}
+            "number": svc.get("id"),
+            "service_type": inv.get("service_type") or svc.get("resource_type"),
+            "contract_type": inv.get("type"),
+            "active_since": inv.get("start_date"),
+            "list_price": main.get("price"),
+            "discounted_price": main.get("sale_price"),
+            "currency": main.get("currency"),
+            "discounts": main.get("discounts"),
+            "benefits": main.get("benefits"),
+            "extra_options": [
+                {"name": p.get("name"), "category": p.get("category"), "price": p.get("sale_price")}
                 for p in svc.get("plans", [])
                 if p.get("type") != "Price Plan"
             ],
@@ -122,7 +123,7 @@ class PlanSensor(ServiceEntity, SensorEntity):
 
 class MonthlyCostSensor(ServiceEntity, SensorEntity):
     _attr_icon = "mdi:cash-sync"
-    _attr_name = "Cost lunar abonament"
+    _attr_translation_key = "monthly_cost"
     _attr_device_class = SensorDeviceClass.MONETARY
     _attr_suggested_display_precision = 2
 
@@ -153,7 +154,9 @@ class MonthlyCostSensor(ServiceEntity, SensorEntity):
 
 class ServiceStatusSensor(ServiceEntity, SensorEntity):
     _attr_icon = "mdi:check-network"
-    _attr_name = "Stare serviciu"
+    _attr_translation_key = "service_status"
+    _attr_device_class = SensorDeviceClass.ENUM
+    _attr_options = [*SERVICE_STATUS.values(), "other"]
 
     def __init__(self, coordinator: VodafoneCoordinator, service_id: str) -> None:
         super().__init__(coordinator, service_id, "status")
@@ -161,12 +164,14 @@ class ServiceStatusSensor(ServiceEntity, SensorEntity):
     @property
     def native_value(self) -> str | None:
         status = ((self.service or {}).get("inventory") or {}).get("status")
-        return {"A": "Activ", "S": "Suspendat", "C": "Închis"}.get(status, status)
+        if status is None:
+            return None
+        return SERVICE_STATUS.get(status, "other")
 
 
 class OutOfBucketSensor(ServiceEntity, SensorEntity):
     _attr_icon = "mdi:cash-plus"
-    _attr_name = "Cost extra (în afara abonamentului)"
+    _attr_translation_key = "out_of_bucket"
     _attr_device_class = SensorDeviceClass.MONETARY
     _attr_suggested_display_precision = 2
 
@@ -184,7 +189,7 @@ class OutOfBucketSensor(ServiceEntity, SensorEntity):
 
 class BenefitsResetSensor(ServiceEntity, SensorEntity):
     _attr_icon = "mdi:calendar-refresh"
-    _attr_name = "Resetare beneficii"
+    _attr_translation_key = "benefits_reset"
     _attr_device_class = SensorDeviceClass.TIMESTAMP
 
     def __init__(self, coordinator: VodafoneCoordinator, service_id: str) -> None:
@@ -203,11 +208,14 @@ class BucketSensor(ServiceEntity, SensorEntity):
     def __init__(self, coordinator: VodafoneCoordinator, service_id: str, name: str | None, key: str) -> None:
         super().__init__(coordinator, service_id, f"bucket_{key}")
         self._bucket_name = name
-        self._attr_name = name or key
+        self._attr_translation_key = "bucket"
+        self._attr_translation_placeholders = {"name": name or key}
         bucket = self._bucket() or {}
         unit = (bucket.get("unit") or "").lower()
         if bucket.get("unlimited"):
             self._attr_icon = "mdi:infinity"
+            self._attr_device_class = SensorDeviceClass.ENUM
+            self._attr_options = [UNLIMITED]
         elif unit in ("mb", "gb", "kb"):
             self._attr_icon = "mdi:web"
             self._attr_device_class = SensorDeviceClass.DATA_SIZE
@@ -244,15 +252,15 @@ class BucketSensor(ServiceEntity, SensorEntity):
         total = bucket.get("total")
         used = bucket.get("used")
         return {
-            "folosit": used,
+            "used": used,
             "total": total,
-            "ramas": bucket.get("remaining"),
-            "unitate": bucket.get("unit"),
-            "procent_folosit": round(used / total * 100, 1) if total and used is not None else None,
-            "nelimitat": bucket.get("unlimited"),
-            "tip": bucket.get("kind"),
-            "valabil_pana_la": bucket.get("valid_until"),
-            "actualizat_la": bucket.get("updated_at"),
+            "remaining": bucket.get("remaining"),
+            "unit": bucket.get("unit"),
+            "percent_used": round(used / total * 100, 1) if total and used is not None else None,
+            "unlimited": bucket.get("unlimited"),
+            "kind": bucket.get("kind"),
+            "valid_until": bucket.get("valid_until"),
+            "updated_at": bucket.get("updated_at"),
         }
 
 
@@ -262,12 +270,12 @@ class BucketSensor(ServiceEntity, SensorEntity):
 class _BillSensor(BanEntity, SensorEntity):
     def _attrs_common(self) -> dict[str, Any]:
         bill = self.bill or {}
-        return {"factura": bill.get("bill_no"), "cont_facturare": self.ban}
+        return {"bill_number": bill.get("bill_no"), "billing_account": self.ban}
 
 
 class BillAmountSensor(_BillSensor):
     _attr_icon = "mdi:receipt-text"
-    _attr_name = "Ultima factură"
+    _attr_translation_key = "bill_amount"
     _attr_device_class = SensorDeviceClass.MONETARY
     _attr_suggested_display_precision = 2
 
@@ -287,18 +295,18 @@ class BillAmountSensor(_BillSensor):
         bill = self.bill or {}
         return {
             **self._attrs_common(),
-            "data_emitere": bill.get("bill_date"),
-            "scadenta": bill.get("due_date"),
-            "perioada_start": bill.get("period_start"),
-            "perioada_sfarsit": bill.get("period_end"),
-            "fara_tva": bill.get("amount_excl_vat"),
-            "detalii": bill.get("items"),
-            "istoric": [
+            "bill_date": bill.get("bill_date"),
+            "due_date": bill.get("due_date"),
+            "period_start": bill.get("period_start"),
+            "period_end": bill.get("period_end"),
+            "amount_excl_vat": bill.get("amount_excl_vat"),
+            "items": bill.get("items"),
+            "history": [
                 {
-                    "factura": b.get("bill_no"),
-                    "data": (b.get("bill_date") or "")[:10],
-                    "suma": b.get("amount_due"),
-                    "status": PAYMENT_STATUS.get(b.get("payment_status"), b.get("payment_status")),
+                    "bill_number": b.get("bill_no"),
+                    "date": (b.get("bill_date") or "")[:10],
+                    "amount": b.get("amount_due"),
+                    "status": b.get("payment_status"),
                 }
                 for b in self.history[:12]
             ],
@@ -307,7 +315,7 @@ class BillAmountSensor(_BillSensor):
 
 class BillDueDateSensor(_BillSensor):
     _attr_icon = "mdi:calendar-alert"
-    _attr_name = "Scadență factură"
+    _attr_translation_key = "bill_due_date"
     _attr_device_class = SensorDeviceClass.TIMESTAMP
 
     def __init__(self, coordinator: VodafoneCoordinator, ban: str) -> None:
@@ -320,7 +328,7 @@ class BillDueDateSensor(_BillSensor):
 
 class NextBillDateSensor(_BillSensor):
     _attr_icon = "mdi:calendar-arrow-right"
-    _attr_name = "Următoarea factură"
+    _attr_translation_key = "next_bill_date"
     _attr_device_class = SensorDeviceClass.TIMESTAMP
 
     def __init__(self, coordinator: VodafoneCoordinator, ban: str) -> None:
@@ -333,7 +341,7 @@ class NextBillDateSensor(_BillSensor):
 
 class BillLeftToPaySensor(_BillSensor):
     _attr_icon = "mdi:cash-clock"
-    _attr_name = "Rest de plată"
+    _attr_translation_key = "left_to_pay"
     _attr_device_class = SensorDeviceClass.MONETARY
     _attr_suggested_display_precision = 2
 
@@ -351,7 +359,7 @@ class BillLeftToPaySensor(_BillSensor):
 
 class AccountBalanceSensor(_BillSensor):
     _attr_icon = "mdi:scale-balance"
-    _attr_name = "Sold cont"
+    _attr_translation_key = "account_balance"
     _attr_device_class = SensorDeviceClass.MONETARY
     _attr_suggested_display_precision = 2
 
@@ -369,7 +377,9 @@ class AccountBalanceSensor(_BillSensor):
 
 class BillStatusSensor(_BillSensor):
     _attr_icon = "mdi:receipt-text-check"
-    _attr_name = "Status plată factură"
+    _attr_translation_key = "payment_status"
+    _attr_device_class = SensorDeviceClass.ENUM
+    _attr_options = [*PAYMENT_STATUS.values(), "other"]
 
     def __init__(self, coordinator: VodafoneCoordinator, ban: str) -> None:
         super().__init__(coordinator, ban, "payment_status")
@@ -381,8 +391,10 @@ class BillStatusSensor(_BillSensor):
         # Vodafone reports PARTIALLY_PAID even when nothing is left to pay.
         if bill.get("left_to_pay") == 0 and status in ("PARTIALLY_PAID", "UNPAID"):
             return PAYMENT_STATUS["PAID"]
-        return PAYMENT_STATUS.get(status, status)
+        if status is None:
+            return None
+        return PAYMENT_STATUS.get(status, "other")
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        return {**self._attrs_common(), "cod_status": (self.bill or {}).get("payment_status")}
+        return {**self._attrs_common(), "raw_status": (self.bill or {}).get("payment_status")}

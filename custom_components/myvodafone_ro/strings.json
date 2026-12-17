@@ -4,12 +4,16 @@
       "user": {
         "title": "MyVodafone România",
         "description": "Log in at vodafone.ro, open the browser console (F12) and run:\n\ncopy(JSON.parse(JSON.parse(localStorage['persist:root']).auth).baseSSO)\n\nThen paste the copied text here. Close that browser tab afterwards without logging out.",
-        "data": { "tokens": "Tokens (JSON)" }
+        "data": {
+          "tokens": "Tokens (JSON)"
+        }
       },
       "reauth_confirm": {
         "title": "MyVodafone România: re-authentication",
         "description": "The session expired. Log in again at vodafone.ro, run the same console command and paste the result here.",
-        "data": { "tokens": "Tokens (JSON)" }
+        "data": {
+          "tokens": "Tokens (JSON)"
+        }
       }
     },
     "error": {
@@ -22,6 +26,67 @@
       "already_configured": "This account is already configured.",
       "reauth_successful": "Re-authentication successful.",
       "wrong_account": "These tokens belong to a different account."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "plan": {
+        "name": "Plan"
+      },
+      "monthly_cost": {
+        "name": "Monthly plan cost"
+      },
+      "service_status": {
+        "name": "Service status",
+        "state": {
+          "active": "Active",
+          "suspended": "Suspended",
+          "closed": "Closed",
+          "other": "Other"
+        }
+      },
+      "out_of_bucket": {
+        "name": "Extra charges (outside plan)"
+      },
+      "benefits_reset": {
+        "name": "Benefits reset"
+      },
+      "bucket": {
+        "name": "{name}",
+        "state": {
+          "unlimited": "Unlimited"
+        }
+      },
+      "bill_amount": {
+        "name": "Latest bill"
+      },
+      "bill_due_date": {
+        "name": "Bill due date"
+      },
+      "next_bill_date": {
+        "name": "Next bill date"
+      },
+      "left_to_pay": {
+        "name": "Left to pay"
+      },
+      "account_balance": {
+        "name": "Account balance"
+      },
+      "payment_status": {
+        "name": "Bill payment status",
+        "state": {
+          "paid": "Paid",
+          "partially_paid": "Partially paid",
+          "unpaid": "Unpaid",
+          "overdue": "Overdue",
+          "other": "Other"
+        }
+      }
+    },
+    "binary_sensor": {
+      "bill_unpaid": {
+        "name": "Bill to pay"
+      }
     }
   }
 }

@@ -1,0 +1,27 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "MyVodafone România",
+        "description": "Log in at vodafone.ro, open the browser console (F12) and run:\n\ncopy(JSON.parse(JSON.parse(localStorage['persist:root']).auth).baseSSO)\n\nThen paste the copied text here. Close that browser tab afterwards without logging out.",
+        "data": { "tokens": "Tokens (JSON)" }
+      },
+      "reauth_confirm": {
+        "title": "MyVodafone România: re-authentication",
+        "description": "The session expired. Log in again at vodafone.ro, run the same console command and paste the result here.",
+        "data": { "tokens": "Tokens (JSON)" }
+      }
+    },
+    "error": {
+      "invalid_format": "The pasted text is not valid. It must contain accessToken and refreshToken.",
+      "invalid_auth": "Vodafone refused the tokens. Log in again and copy fresh tokens.",
+      "cannot_connect": "Could not connect to Vodafone.",
+      "unknown": "Unexpected error."
+    },
+    "abort": {
+      "already_configured": "This account is already configured.",
+      "reauth_successful": "Re-authentication successful.",
+      "wrong_account": "These tokens belong to a different account."
+    }
+  }
+}

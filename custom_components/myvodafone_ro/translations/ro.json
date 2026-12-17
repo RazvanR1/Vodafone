@@ -1,0 +1,27 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "MyVodafone România",
+        "description": "Loghează-te pe vodafone.ro, deschide consola browserului (F12) și rulează:\n\ncopy(JSON.parse(JSON.parse(localStorage['persist:root']).auth).baseSSO)\n\nApoi lipește aici textul copiat. După aceea închide tab-ul, fără să te deloghezi.",
+        "data": { "tokens": "Token-uri (JSON)" }
+      },
+      "reauth_confirm": {
+        "title": "MyVodafone România: reautentificare",
+        "description": "Sesiunea a expirat. Loghează-te din nou pe vodafone.ro, rulează aceeași comandă în consolă și lipește rezultatul aici.",
+        "data": { "tokens": "Token-uri (JSON)" }
+      }
+    },
+    "error": {
+      "invalid_format": "Textul lipit nu e valid. Trebuie să conțină accessToken și refreshToken.",
+      "invalid_auth": "Vodafone a refuzat token-urile. Loghează-te din nou și copiază token-uri noi.",
+      "cannot_connect": "Nu mă pot conecta la Vodafone.",
+      "unknown": "Eroare neașteptată."
+    },
+    "abort": {
+      "already_configured": "Contul este deja configurat.",
+      "reauth_successful": "Reautentificare reușită.",
+      "wrong_account": "Token-urile sunt pentru alt cont."
+    }
+  }
+}

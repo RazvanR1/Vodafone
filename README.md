@@ -1,5 +1,7 @@
 # MyVodafone Romania for Home Assistant
 
+<img src="custom_components/myvodafone_ro/brand/icon.png" width="96" alt="">
+
 🇬🇧 English · 🇷🇴 [Română](README.ro.md)
 
 Unofficial integration that brings your MyVodafone (vodafone.ro) account into Home Assistant: your plan, remaining benefits and bills. It uses the same APIs as the `vodafone.ro/ecare` web portal.

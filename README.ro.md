@@ -1,5 +1,7 @@
 # MyVodafone România pentru Home Assistant
 
+<img src="custom_components/myvodafone_ro/brand/icon.png" width="96" alt="">
+
 🇬🇧 [English](README.md) · 🇷🇴 Română
 
 Integrare neoficială care aduce în Home Assistant datele din contul tău MyVodafone (vodafone.ro): abonamentul, beneficiile rămase și facturile. Folosește aceleași API-uri ca portalul web `vodafone.ro/ecare`.

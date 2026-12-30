@@ -1,5 +1,8 @@
 # MyVodafone România pentru Home Assistant
 
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-support-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/razvanr1)
+[![Revolut](https://img.shields.io/badge/Revolut-support-191C1F?logo=revolut&logoColor=white)](https://revolut.me/mirceah6ec)
+
 <img src="custom_components/myvodafone_ro/brand/icon.png" width="96" alt="">
 
 🇬🇧 [English](README.md) · 🇷🇴 Română
